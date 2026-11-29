@@ -77,7 +77,43 @@ GPU650 候选的配置为其单独指定 `pdem30-gpu650-binder`、`pdem30-gpu650
 
 当前没有发现 `/dev/dma_heap`。ION、DMA-BUF core 和 KGSL 节点存在，不等于 Android DMA-BUF heap 接口也存在。候选中观察到 `/dev/ion`、`/dev/kgsl-3d0`、`/dev/video32`、`/dev/video33`；不要通过随意改权限或伪造节点解决 Codec2 问题。
 
-### 2.4 cgroup、namespace 与隔离边界
+### 2.4 手机重启后的 BinderFS 命名节点恢复
+
+2026-11-30 对 PDEM30 重启后的宿主做 root 只读检查，发现：
+
+- BinderFS 仍挂载在 `/dev/binderfs`，`binder-control`、默认 `binder`、`hwbinder`、`vndbinder` 均存在。
+- 缺失的是 Droidspaces 容器配置引用的**自定义命名节点**，不是 BinderFS 文件系统本身。
+- GPU650 配置引用 `/dev/binderfs/pdem30-gpu650-{binder,hwbinder,vndbinder}`；稳定基础容器引用 `/dev/binderfs/pdem30-{binder,hwbinder,vndbinder}`。这些名字在宿主重启后不会自动重建。
+
+用针对当前 SM8250 4.19 UAPI 的静态 AArch64 helper 执行 `BINDER_CTL_ADD`，恢复了六个独立 Binder context：
+
+| 容器 | BinderFS 节点 | 实际设备号 |
+|---|---|---|
+| GPU650 | `pdem30-gpu650-binder` / `hwbinder` / `vndbinder` | major 486，minor 4 / 5 / 6 |
+| 稳定基础容器 | `pdem30-binder` / `hwbinder` / `vndbinder` | major 486，minor 7 / 8 / 9 |
+
+默认节点仍是 major 486、minor 1 / 2 / 3；`binder-control` 为 minor 0。helper 的 `binderfs_device.major` UAPI 字段只有 `__u8`，因此 helper 打印的 major 字段会截断成 230；**以 BinderFS 实际创建的字符设备 `stat/ls` 结果为准**，当前真实 major 是 486。helper 不自行 `mknod`，而是由内核创建设备节点后再 chmod 0666。
+
+已安装宿主 Magisk `service.d` 持久化脚本：
+
+- 仓库源：`scripts/pdem30-binderfs-service.sh`。
+- 安装器：`scripts/deploy-pdem30-binderfs-service.sh`。
+- 宿主 helper：`/data/adb/arm13-binderfs-add-pdem30`，SHA256 `181c7faed6c75da26b350513180fa53339a64d9825ab9fea30d6f6f82bfcc403`。
+- 开机脚本：`/data/adb/service.d/pdem30-binderfs-service.sh`。
+- 日志：`/data/adb/pdem30-binderfs-service.log`。
+
+脚本等待宿主 init 挂载 `/dev/binderfs` 并出现 `binder-control`，校验 helper 哈希，再仅补建缺失的六个命名节点；已有字符设备只校正权限，遇到同名非字符路径则失败退出。它**不自行 mount BinderFS、不删除节点、不触碰其它 BinderFS 实例**。部署后已手动执行两次，第二次六个节点全部报告 `EXISTS`，证明脚本幂等。
+
+部署命令（复用现有二进制，不需要重新编译内核或 AOSP）：
+
+```bash
+ADB_SERIAL=fc87f480 scripts/deploy-pdem30-binderfs-service.sh \\
+  /path/to/binderfs_create_pdem30
+```
+
+**验收边界：** 本次已验证部署脚本、手动执行、节点实际设备号/权限和幂等性；安装持久化脚本后没有再次重启手机。因此“下一次宿主开机时 Magisk 确实自动执行该 service.d 脚本”仍需在下一次计划内重启后确认，不能提前标记为 reboot-pass。当前 GPU650 容器已经运行，不要为了本次验收主动重启手机。
+
+### 2.5 cgroup、namespace 与隔离边界
 
 当前宿主是 hybrid cgroup：v1 提供 cpu/cpuset/memory，v2 当前仅暴露 pids controller。不能仅凭存在 `/sys/fs/cgroup` 就按完整 cgroup v2 配置 Droidspaces。
 
@@ -275,7 +311,65 @@ INNER_ADB='<PDEM30-LAN-IP>:15622' scripts/redroid-pdem30-scrcpy.sh
 - scrcpy 未验证音频、长时间耐久和全部显示格式。
 - 2026-11-26 namespace/NAT/OverlayFS 结果属于较早回归，不是 #11 当前镜像的全量重跑。
 
-## 9. 本次研究证据位置
+## 9. 2026-11-30 清理、启动与当前实机验收
+
+### 9.1 容器清理范围
+
+操作前 Droidspaces v7.2.0 报告 5 个实例、全部停止，且没有活动的 Droidspaces rootfs mount。只删除了两个已确认独立的实验实例及其专属数据：
+
+- `redroid13pdem30-dio-a` 配置，以及其独立 `/data/local/Droidspaces/loop-dio-ab/` 实验目录（DIO on/off 两份镜像、配置和 helper 资产）。
+- `redroid13pdem30-gpu` 配置及独立 `rootfs-gpu-turnip.img`。
+
+明确保留：
+
+- `redroid13pdem30-gpu650`、`rootfs.img`、`rootfs.img.pre-magisk-20261129`、配置和校验清单。
+- 稳定基线 `redroid13pdem30` 及 `rootfs-working.img`。
+- `Ubuntu24` 及其 `rootfs.img`。
+
+清理后 Droidspaces 只报告 3 个实例：上述稳定基线、Ubuntu24 和 GPU650。没有删除其它设备的 ADB 连接、Docker 镜像或用户数据。
+
+### 9.2 GPU650 启动结果
+
+复用现有 6 GiB `rootfs.img` 和原 `container.config`，没有重建 rootfs、清空 `/data` 或重编译 Android。通过 Droidspaces v7.2.0 启动：
+
+```sh
+su -c '/data/local/Droidspaces/bin/droidspaces --name=redroid13pdem30-gpu650 -C /data/local/Droidspaces/Containers/redroid13pdem30-gpu650/container.config start'
+```
+
+本轮宿主容器 PID 为 19602；NAT `172.28.3.12/16`，网关 `172.28.0.1`，上行 `wlan0`，宿主 TCP 15622 转发到 guest TCP 5555。Droidspaces 报告 GPU-only、9 个 bind mount、`/init.arm13-caps`、`privileged=nocaps`、sandboxing enabled、2.5 GiB memory limit。Guest ADB 使用 PDEM30 当前局域网地址的 TCP 15622 转发端口；仓库不固定记录手机的私网地址。
+
+启动后 Android 13 / API 33 / arm64，`sys.boot_completed=1`。guest `/dev/binder`、`/dev/hwbinder`、`/dev/vndbinder` 分别为 major 486、minor 4/5/6；`service list` 有 224 项，activity、package、audio、SurfaceFlinger 服务均可查询。
+
+### 9.3 本轮实测结果
+
+| 项目 | 当前实测 | 结果 |
+|---|---|---|
+| 普通 UID 网络 | `lab.arm13.probe` UID 10077，INTERNET 已授予且 GID 3003；private storage、SharedMemory、DNS、默认 TLS HTTPS 200 | PASS |
+| Android 网络 | eth0 `172.28.3.12/16`，DNS `1.1.1.1` / `8.8.8.8`，ConnectivityService `VALIDATED` | PASS |
+| GPU renderer | ANGLE 2.1.1，Vulkan 1.3.363，Turnip Adreno 650 | PASS |
+| GLES 绘制 | `GPU_DRAW=PASS`，120 帧，720×1136，像素抽样 `64,64;191,191` | PASS |
+| AHardwareBuffer | `AHB_IMPORT_RELEASE=PASS`，128 次 import/release；Java close 128 次 | PASS |
+| QTI AVC/HEVC 编码 | `c2.qti.avc.encoder`、`c2.qti.hevc.encoder`，各 30 帧 | PASS |
+| QTI AVC/HEVC 解码 | `c2.qti.avc.decoder`、`c2.qti.hevc.decoder`，各 30 帧 + EOS | PASS |
+| Codec2 service | `vndservicemanager`、`pdem30-qti-codec2` running；HIDL `IComponentStore/default` 已注册 | PASS |
+| Magisk | 31.1；daemon running，`modules_ready=1`、`terminal_ready=1` | PASS |
+| Zygisk Next | 1.5.3 build 880；zygote/inject state active，加载 `zygisk_lsposed`，无 module issue | PASS |
+| LSPosed | `lspd` 进程运行；本轮 `lspctl` CLI 无法在 Droidspaces run 的非 Android-runtime shell 环境读取状态 | 部分验证 |
+| scrcpy | stock 5.0.1，QTI AVC encoder，VA-API 解码，720×1280 H.264；22 帧、4.77 s，FFmpeg 全流解码通过 | PASS |
+
+普通 UID 网络探针本轮日志再次出现 `BpfHandler` / `resolv` socket-tagging `Bad file descriptor`，但同一 UID 10077 仍完成 DNS 和 HTTPS 200。GPU 绘制期间仍出现 KGSL `invalid ioctl code 0xC0200956` 诊断，另有一次 AHB Binder ioctl `-22`；AHB import/release 和实际绘制均通过。它们应保留为非致命诊断，不宣称所有 KGSL ioctl、AHB usage 或图形格式均已支持。
+
+scrcpy 输出文件保存在研究证据包 `runtime-acceptance-20261130/scrcpy-gpu650-h264-vaapi.mp4`，格式 H.264、720×1280、yuv420p；22 帧全流由 FFmpeg 解码通过。`--no-window` 与显式 VA-API 解码不兼容，因此本轮使用正常 GUI 播放窗口录制，不使用 `--no-window`。
+
+### 9.4 本轮验收边界
+
+- 未重启手机；service.d 的真实开机自动执行尚未通过下一次宿主 reboot 证实。
+- 未验证一小时耐久、scrcpy 音频、旋转/分辨率切换及所有 Surface/GraphicBuffer 格式。
+- `lspctl` 在当前 Droidspaces run shell 中报告 Android runtime environment unavailable；本轮仅确认 Next 注入状态和 `lspd` 进程。LSPosed 上次完整 JSON 状态见 2026-11-29 研究报告，本轮没有重新声称完整 status pass。
+- `dumpsys media.codec` 在该 guest 不存在；本轮以 HIDL `IComponentStore/default` 注册和实际四路径 30 帧编码/解码为 Codec2 验收依据。
+- 没有执行内核、AOSP、Mesa 或 vendor Codec2 编译；复用了已存在的候选镜像、静态 BinderFS helper 和 guest 测试 APK。
+
+## 10. 本次研究证据位置
 
 以下是执行本次记录的工作站研究目录，不属于本 Git 仓库已跟踪文件；将来若要独立复验，应保留原始实验包并核对哈希：
 
@@ -284,12 +378,15 @@ INNER_ADB='<PDEM30-LAN-IP>:15622' scripts/redroid-pdem30-scrcpy.sh
   README.md
   final-validation.md
   candidate-network-validation.md
+  binderfs_create_pdem30.c
+  binderfs_create_pdem30
   codec-host-abi/README.md
   codec-host-abi/probe/cold-start-codec-log.txt
   codec-host-abi/probe/cold-start-runtime-state.txt
   scrcpy/README.md
   scrcpy/pdem30-redroid13-scrcpy.sh
   scrcpy/scrcpy-post-cold-start.mp4
+  runtime-acceptance-20261130/scrcpy-gpu650-h264-vaapi.mp4
 
 /home/debian/ai/chat-on-steroids/research/droidspaces/pdem30-flash-20261129/VERIFICATION.txt
 /home/debian/ai/chat-on-steroids/research/droidspaces/artifacts-kernel9-ci-20261127-run46006112418/RUNTIME-RESULTS.md

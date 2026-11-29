@@ -10,6 +10,7 @@
 | [SM8475集成示例Release](https://github.com/washsky/redroid-droidspaces/releases/tag/v2026.11.28-arm64) | 对照已跑通的硬件集成或同组合复现 | 空数据12GiB、当前ROM的QTI库、KGSL/Mesa、Magisk、管理器及后续补充 |
 | [软件优先步骤](SOFTWARE_FIRST.md) | 第一阶段 | 镜像副本、启动、普通APK、存储/SharedMemory、网络、软件画面与冷启动 |
 | [GPU与编解码阶段](GPU_AND_CODEC.md) | 软件阶段通过后 | 根据实际GPU驱动与ROM ABI逐层适配，保留软件回退 |
+| [OPPO PDEM30 / SM8250 运行记录](PDEM30_RUNTIME.md) | Qualcomm SM8250 / Adreno 650 / Android 12 宿主 | #11 宿主内核运行环境、Droidspaces NAT/UID、Bootless Magisk、Zygisk Next、LSPosed、QTI Codec2 与 scrcpy 实测；不含内核编译步骤 |
 | [基础镜像来源和已知缺口](BASE_IMAGE_PROVENANCE.md) | 下载前核对 | 原始字节、初始状态、ext4日志、历史二进制差异和验收边界 |
 
 ```bash

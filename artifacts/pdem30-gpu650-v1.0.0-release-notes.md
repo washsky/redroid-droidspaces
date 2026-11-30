@@ -24,7 +24,7 @@
 
 The archive passed gzip -t. The decompressed image SHA256 was independently matched against the source RootFS on the PDEM30 host.
 
-The owner removed the sensitive ADB connection record before packaging. The clone /data and /sdcard, as well as repository release metadata, were scanned for the removed endpoint/device descriptor and returned no matches. The owner-identified MT Manager app (com.awcocxb, version 0.2.60) and its app data were retained. The owner explicitly approved public release of this cleaned stateful clone.
+The requested cleanup target is the primary ADB connection record 192.168.2.141:15622. The Clone uses and retains its own independent forward 192.168.2.141:15623 -> 172.28.3.13:5555/tcp. Read-only scans of the Clone guest data did not find either exact endpoint string; the Clone forwarding configuration remains intact. MT Manager is host-side, is not included in this guest RootFS package, and its host data was not modified. Existing guest app data was preserved. The owner explicitly requested public release of this Clone RootFS.
 
 ## Validation
 

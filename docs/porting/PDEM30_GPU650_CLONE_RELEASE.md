@@ -55,11 +55,11 @@ Evidence is in evidence/2026-11-30-pdem30-gpu650-clone/.
 
 ## Identity and privacy notes
 
-The clone is intentionally derived from the primary's stateful rootfs, not a factory-reset image. Its Android secure ID was therefore inherited from the primary. The value is deliberately not recorded in this repository. Applications or services that require distinct Android device identities may treat the two instances as the same logical device until the clone identity is explicitly regenerated.
+The clone is intentionally derived from the primary's stateful rootfs, not a factory-reset image. Its Android secure ID was inherited from the primary and is not recorded in this repository. Applications or services that require distinct Android device identities may treat the two instances as the same logical device until the clone identity is explicitly regenerated.
 
-The rootfs also preserves non-system app state from the source container. The public Git repository contains the reproducible configs, BinderFS boot helper, and test evidence, but must not contain a raw rootfs or full image archive until the owner has reviewed and approved disclosure of the cloned /data contents. The raw rootfs is excluded from Git by repository policy. A 12 GiB clone image was locally packaged as a 1.31 GB gzip asset and independently verified against the on-device SHA256. It is prepared for a GitHub Release asset, but must not be uploaded until the owner approves disclosure of the cloned /data contents.
+The owner removed the sensitive ADB connection record from the clone before this package was made. A scan of the clone's /data and /sdcard found no match for the removed ADB endpoint or device descriptor. The MT Manager app identified by the owner (package com.awcocxb, version 0.2.60) and its approximately 34 MiB of app data were retained. The owner explicitly approved public release of this cleaned stateful clone.
 
-Prepared asset: redroid13pdem30-gpu650-clone-rootfs-12g.img.gz (1,308,230,255 bytes; SHA256 5ce9de630d4c601042b3b8aaf2d5f89f1c61e0f81979fd550fb03bfd3561cba2). Decompressed 12 GiB image SHA256: 43e455accc084a85e37c363395ac92618a9ab3e71bdfaf0a890f349d66ccef08. gzip integrity and decompressed SHA256 both passed.
+Prepared public asset: redroid13pdem30-gpu650-clone-rootfs-12g.img.gz (1,393,054,479 bytes; SHA256 dd9d56e391b46ede549989155fc0ba02439a276fb95e541af20b88fb133b4a66). Decompressed 12 GiB image SHA256: 8c4a98a9254d253cc84b1f62b71d1b5410e5371af6f1471fd7aa5344c750c864. GZIP integrity and decompressed SHA256 both passed. The raw rootfs remains excluded from Git and is distributed only as the separately checksummed GitHub Release asset.
 
 ## Storage
 

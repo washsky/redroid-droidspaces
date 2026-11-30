@@ -1,0 +1,5 @@
+Post-cleanup scan of clone /data and /sdcard: no match for the removed ADB endpoint or device descriptor.
+Repository config/docs/evidence/artifact scan: no match for the removed ADB endpoint or device descriptor.
+Owner-identified MT Manager app package com.awcocxb version 0.2.60 remains installed; /data/user/0 app data approximately 34 MiB and /data/user_de/0 approximately 296 KiB.
+App package and app data were preserved in the release rootfs.
+Public release of the cleaned stateful clone was explicitly approved by the owner.

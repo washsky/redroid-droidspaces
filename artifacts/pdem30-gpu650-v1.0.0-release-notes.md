@@ -17,14 +17,16 @@
 ## Clone RootFS asset
 
 - File: redroid13pdem30-gpu650-clone-rootfs-12g.img.gz
-- Compressed size: 1,393,054,479 bytes
-- Compressed SHA256: dd9d56e391b46ede549989155fc0ba02439a276fb95e541af20b88fb133b4a66
+- Compressed size: 1459151434 bytes
+- Compressed SHA256: b32dc16cb5d3b6b0dec055dfbf71c4524640bf23fcbcbcd88e5209fe68f6dd23
 - Uncompressed size: 12,884,901,888 bytes (12 GiB)
-- Uncompressed SHA256: 8c4a98a9254d253cc84b1f62b71d1b5410e5371af6f1471fd7aa5344c750c864
+- Uncompressed SHA256: cb717d964ecc65194bb73f026e57717668290c34cf0dc64748a9be6d9aaba89e
 
-The archive passed gzip -t. The decompressed image SHA256 was independently matched against the source RootFS on the PDEM30 host.
+The package was freshly created from an offline snapshot of the stopped Clone RootFS after syncing the guest. It passed gzip -t. The decompressed image SHA256 matches the source RootFS on the PDEM30 host.
 
-The requested cleanup target is the primary ADB connection record 192.168.2.141:15622. The Clone uses and retains its own independent forward 192.168.2.141:15623 -> 172.28.3.13:5555/tcp. Read-only scans of the Clone guest data did not find either exact endpoint string; the Clone forwarding configuration remains intact. MT Manager is host-side, is not included in this guest RootFS package, and its host data was not modified. Existing guest app data was preserved. The owner explicitly requested public release of this Clone RootFS.
+The owner removed the sensitive primary ADB connection record 192.168.2.141:15622 before repackaging. The Clone's independent ADB forwarding 192.168.2.141:15623 -> 172.28.3.13:5555/tcp was preserved and verified after restart. No Clone guest app data was cleared during repackaging.
+
+MT Manager is included in the Clone as package bin.mt.plus, version 2.26.11. Its guest app data was preserved in the snapshot (approximately 3.2 MiB in /data/user/0 and 556 KiB in /data/user_de/0).
 
 ## Validation
 

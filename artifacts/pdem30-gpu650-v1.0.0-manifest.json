@@ -42,10 +42,10 @@
   ],
   "clone_rootfs_asset": {
     "filename": "redroid13pdem30-gpu650-clone-rootfs-12g.img.gz",
-    "compressed_size_bytes": 1393054479,
-    "compressed_sha256": "dd9d56e391b46ede549989155fc0ba02439a276fb95e541af20b88fb133b4a66",
+    "compressed_size_bytes": 1459151434,
+    "compressed_sha256": "b32dc16cb5d3b6b0dec055dfbf71c4524640bf23fcbcbcd88e5209fe68f6dd23",
     "uncompressed_size_bytes": 12884901888,
-    "uncompressed_sha256": "8c4a98a9254d253cc84b1f62b71d1b5410e5371af6f1471fd7aa5344c750c864"
+    "uncompressed_sha256": "cb717d964ecc65194bb73f026e57717668290c34cf0dc64748a9be6d9aaba89e"
   },
   "clone_validation": {
     "ordinary_uid_network_https": "PASS",
@@ -63,20 +63,19 @@
   },
   "privacy": {
     "rootfs_is_stateful_clone": true,
-    "public_rootfs_upload_approved": true,
-    "owner_requested_release_of_clone_with_primary_15622_record_removed": true,
-    "primary_adb_endpoint_to_remove": "192.168.2.141:15622",
-    "clone_adb_forward_preserved": "192.168.2.141:15623 -> 172.28.3.13:5555/tcp",
-    "clone_rootfs_scan": {
-      "primary_endpoint_exact_string_found": false,
-      "clone_endpoint_exact_string_found_in_guest_app_data": false,
-      "clone_forwarding_config_preserved": true
+    "owner_removed_primary_adb_record_before_repackaging": true,
+    "primary_adb_record": "192.168.2.141:15622",
+    "clone_forwarding_config_preserved": "15623:5555/tcp",
+    "clone_forwarding_validated_after_restart": true,
+    "clone_data_cleanup_performed": false,
+    "clone_data_snapshot": "Offline, consistent snapshot; no guest app data was cleared during repackaging.",
+    "mt_manager": {
+      "package": "bin.mt.plus",
+      "version": "2.26.11",
+      "app_data_user_0": "3.2 MiB",
+      "app_data_user_de_0": "556 KiB",
+      "preserved": true
     },
-    "host_mt_manager": {
-      "treated_as_sensitive": false,
-      "host_app_data_modified": false,
-      "included_in_guest_rootfs": false
-    },
-    "guest_app_data": "Preserved as present in the cloned rootfs; no app package was relabeled as MT Manager."
+    "note": "The primary ADB connection record was the only requested cleanup target. The independent Clone ADB forwarding configuration and all Clone guest data, including MT Manager and its app data, were preserved."
   }
 }

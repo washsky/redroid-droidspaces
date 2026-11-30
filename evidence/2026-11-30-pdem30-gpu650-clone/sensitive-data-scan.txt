@@ -1,5 +1,5 @@
-Read-only scan of Clone guest /data, /data/user, /data/user_de and /data/media: neither exact ADB endpoint string was present in guest app data.
-Clone host forwarding configuration is preserved: 15623:5555/tcp (workstation endpoint 192.168.2.141:15623).
-Primary ADB record cleanup target is not part of the Clone forwarding configuration.
-Host-side MT Manager app data was not modified and is not part of the guest RootFS image.
-Existing guest app data was preserved.
+Owner-confirmed cleanup target before repackaging: primary ADB connection record 192.168.2.141:15622.
+Clone forwarding configuration remains 15623:5555/tcp (workstation endpoint 192.168.2.141:15623); no Clone endpoint cleanup was performed.
+Clone container was synced and cleanly stopped before its 12 GiB RootFS was snapshotted.
+MT Manager package bin.mt.plus version 2.26.11 is included; app data was preserved (user/0 approx. 3.2 MiB; user_de/0 approx. 556 KiB).
+Repackaging did not clear or selectively modify Clone guest app data.

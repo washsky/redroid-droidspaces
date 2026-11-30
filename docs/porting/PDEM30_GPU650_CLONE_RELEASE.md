@@ -57,13 +57,14 @@ Evidence is in evidence/2026-11-30-pdem30-gpu650-clone/.
 
 The clone is intentionally derived from the primary's stateful rootfs, not a factory-reset image. Its Android secure ID was inherited from the primary and is not recorded in this repository.
 
-The owner requested publication of the Clone image after removing the sensitive primary ADB connection record 192.168.2.141:15622. A read-only scan of the Clone guest /data, /data/user, /data/user_de, and /data/media did not find either exact ADB endpoint string. The Clone's independent host port-forward remains configured as 15623:5555/tcp (192.168.2.141:15623 from the workstation). The primary endpoint is not substituted for or used as the Clone endpoint.
+The owner removed the sensitive primary ADB connection record 192.168.2.141:15622 before requesting this repackaging. The independent Clone forwarding remains 15623:5555/tcp (192.168.2.141:15623 from the workstation); the Clone configuration was not changed or deleted and was verified again after the snapshot was restored and the container restarted.
 
-MT Manager is a host-side application and is not part of this guest RootFS package. Its host-side app data was not modified. Existing guest app data in the cloned RootFS was preserved; no guest package was asserted to be MT Manager.
+The Clone includes MT Manager (bin.mt.plus, version 2.26.11). Its guest app data (/data/user/0 approximately 3.2 MiB and /data/user_de/0 approximately 556 KiB) is included in the snapshot. No Clone guest app data was cleared or selectively modified during repackaging.
 
-The owner explicitly requested public release of this Clone RootFS. The raw image is excluded from Git and is distributed as a separately checksummed GitHub Release asset.
+The 12 GiB RootFS was captured offline after a guest sync and clean container stop. The compressed archive passed gzip -t; the decompressed SHA256 matches the source RootFS on the PDEM30 host.
 
-Prepared public asset: redroid13pdem30-gpu650-clone-rootfs-12g.img.gz (1,393,054,479 bytes; SHA256 dd9d56e391b46ede549989155fc0ba02439a276fb95e541af20b88fb133b4a66). Decompressed 12 GiB image SHA256: 8c4a98a9254d253cc84b1f62b71d1b5410e5371af6f1471fd7aa5344c750c864. GZIP integrity and decompressed SHA256 both passed.
+Prepared public asset: redroid13pdem30-gpu650-clone-rootfs-12g.img.gz (1459151434 bytes; SHA256 b32dc16cb5d3b6b0dec055dfbf71c4524640bf23fcbcbcd88e5209fe68f6dd23). Decompressed 12 GiB image SHA256: cb717d964ecc65194bb73f026e57717668290c34cf0dc64748a9be6d9aaba89e.
+
 ## Storage
 
 The final image size is 12 GiB per instance. Both rootfs files were expanded offline from 6 GiB using independent pre-expansion backups, e2fsck, truncate, resize2fs, and post-expansion read-only filesystem checks. Both guests now report 12 GiB total, 1.8 GiB used, and 10 GiB available. Each accepted a 128 MiB write/read test. Backup hashes and filesystem geometry are recorded in the release evidence.

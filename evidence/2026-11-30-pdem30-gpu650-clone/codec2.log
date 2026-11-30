@@ -1,0 +1,10 @@
+I/ARM13CODEC( 3583): ENCODER=c2.qti.avc.encoder FORMAT={color-format=2135033992, i-frame-interval=1, mime=video/avc, profile=1, width=320, bitrate=600000, frame-rate=15, height=240}
+I/ARM13CODEC( 3583): YUV_ENCODE=PASS CODEC=c2.qti.avc.encoder FRAMES=30 BYTES=122912 FILE=/data/user/0/lab.arm13.gpuprobe/files/h264-yuv.mp4
+I/ARM13CODEC( 3583): ENCODER=c2.qti.hevc.encoder FORMAT={color-format=2135033992, i-frame-interval=1, mime=video/hevc, profile=1, width=320, bitrate=600000, frame-rate=15, height=240}
+I/ARM13CODEC( 3583): YUV_ENCODE=PASS CODEC=c2.qti.hevc.encoder FRAMES=30 BYTES=62923 FILE=/data/user/0/lab.arm13.gpuprobe/files/hevc-yuv.mp4
+I/ARM13CODEC( 3583): ENCODE_ALL=PASS
+I/ARM13CODEC( 3583): DECODER=c2.qti.avc.decoder
+I/ARM13CODEC( 3583): HW_DECODE=PASS CODEC=c2.qti.avc.decoder FRAMES=30 RAW=/data/user/0/lab.arm13.gpuprobe/files/h264-hwdecoded.nv12
+I/ARM13CODEC( 3583): DECODER=c2.qti.hevc.decoder
+I/ARM13CODEC( 3583): HW_DECODE=PASS CODEC=c2.qti.hevc.decoder FRAMES=30 RAW=/data/user/0/lab.arm13.gpuprobe/files/hevc-hwdecoded.nv12
+I/ARM13CODEC( 3583): CODEC_ALL=PASS

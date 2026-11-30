@@ -1,0 +1,104 @@
+[1971-05-10 21:38:38] [post-fs-data] Droidspaces post-fs-data script started
+[1971-05-10 21:38:38] [post-fs-data] Daemon mode enabled, starting Droidspaces daemon...
+[1971-05-10 21:38:38] [post-fs-data] Daemon process launched successfully
+[2026-11-30 04:55:56] [service] Droidspaces service.sh started
+[2026-11-30 04:55:56] [service] Native init not detected, using Magisk module mode
+[2026-11-30 04:55:56] [service] Applying SELinux context to rootfs images...
+[2026-11-30 04:55:56] [service] Waiting for boot to complete...
+[2026-11-30 04:56:10] [service] Daemon mode enabled, checking status...
+[2026-11-30 04:56:10] [service] Daemon running (PID 878)
+[2026-11-30 04:56:10] [service] Droidspaces autoboot started
+[2026-11-30 04:56:10] [service] Scanning for containers with run_at_boot=1...
+[2026-11-30 04:56:11] [service] Autoboot complete: 0 started | 0 failed
+[2026-11-30 04:56:11] [service] dmesg logger stopped (PID 869)
+[2026-11-30 04:56:11] [service] Boot Summary: Daemon: 🟢 Running (PID 878) | 0 started | 0 failed
+[2026-11-30 17:38:43] [service] Droidspaces service.sh started
+[2026-11-30 17:38:43] [service] Native init not detected, using Magisk module mode
+[2026-11-30 17:38:43] [service] Applying SELinux context to rootfs images...
+[2026-11-30 17:38:43] [service] Waiting for boot to complete...
+[2026-11-30 17:38:43] [service] Daemon mode enabled, checking status...
+[2026-11-30 17:38:43] [service] Daemon running (PID 878)
+[2026-11-30 17:38:43] [service] Droidspaces autoboot started
+[2026-11-30 17:38:43] [service] Scanning for containers with run_at_boot=1...
+[2026-11-30 17:38:43] [service] Starting container: redroid13pdem30-gpu650
+Welcome to Droidspaces v7.2.0 !
+
+[+] Mounting ext4 rootfs image /data/local/Droidspaces/Containers/redroid13pdem30-gpu650/rootfs.img on /mnt/Droidspaces/redroid13pdem30-gpu650...
+[+] Configuring host-side networking for redroid13pdem30-gpu650...
+[+] Applying Android system optimizations...
+[+] Container started with PID 13476 (Monitor: 13472)
+[+] Setting up host-side NAT networking for redroid13pdem30-gpu650 (PID 13476)...
+[+] portforward: tcp 15622 -> 172.28.3.12:5555
+[+] DHCP Server started on ds-v13476  offer=172.28.3.12
+[+] Setting up GPU-only access...
+[+] Setting up 9 custom bind mount(s)...
+[+] Booting 'redroid13pdem30-gpu650' (init: /init.arm13-caps)...
+
+Host: Android aarch64
+
+Container: redroid13pdem30-gpu650 (RUNNING)
+  PID: 13476
+  Hostname: redroid13pdem30-gpu650
+
+Features:
+  Networking: NAT
+  NAT IP: 172.28.3.12
+  Upstream (pinned): wlan0
+  Port forwards: 15622:5555/tcp
+  Disable IPv6: yes
+  HW access: GPU
+  SELinux: Enforcing
+  Sandboxing: enabled
+  Privileged mode: nocaps
+  Bind mounts: 9 active
+  Custom Init: /init.arm13-caps
+
+Resources:
+  Memory : 2.50 GB
+  Swap   : not allowed
+
+[+] Container 'redroid13pdem30-gpu650' is running in background.
+[+] Use 'su -c "droidspaces --name='redroid13pdem30-gpu650' enter"' to connect.
+[2026-11-30 17:38:44] [service] SUCCESS: redroid13pdem30-gpu650 (PID: 13476)
+[2026-11-30 17:38:44] [service] Starting container: redroid13pdem30-gpu650-clone
+Welcome to Droidspaces v7.2.0 !
+
+[+] Mounting ext4 rootfs image /data/local/Droidspaces/Containers/redroid13pdem30-gpu650-clone/rootfs.img on /mnt/Droidspaces/redroid13pdem30-gpu650-clone...
+[+] Configuring host-side networking for redroid13pdem30-gpu650-clone...
+[+] Applying Android system optimizations...
+[+] Container started with PID 13523 (Monitor: 13516)
+[+] Setting up host-side NAT networking for redroid13pdem30-gpu650-clone (PID 13523)...
+[+] portforward: tcp 15623 -> 172.28.3.13:5555
+[+] DHCP Server started on ds-v13523  offer=172.28.3.13
+[+] Setting up GPU-only access...
+[+] Setting up 9 custom bind mount(s)...
+[+] Booting 'redroid13pdem30-gpu650-clone' (init: /init.arm13-caps)...
+
+Host: Android aarch64
+
+Container: redroid13pdem30-gpu650-clone (RUNNING)
+  PID: 13523
+  Hostname: redroid13pdem30-gpu650-clone
+
+Features:
+  Networking: NAT
+  NAT IP: 172.28.3.13
+  Upstream (pinned): wlan0
+  Port forwards: 15623:5555/tcp
+  Disable IPv6: yes
+  HW access: GPU
+  SELinux: Enforcing
+  Sandboxing: enabled
+  Privileged mode: nocaps
+  Bind mounts: 9 active
+  Custom Init: /init.arm13-caps
+
+Resources:
+  Memory : 2.50 GB
+  Swap   : not allowed
+
+[+] Container 'redroid13pdem30-gpu650-clone' is running in background.
+[+] Use 'su -c "droidspaces --name='redroid13pdem30-gpu650-clone' enter"' to connect.
+[2026-11-30 17:38:44] [service] SUCCESS: redroid13pdem30-gpu650-clone (PID: 13523)
+[2026-11-30 17:38:44] [service] Autoboot complete: 2 started | 0 failed
+[2026-11-30 17:38:44] [service] Boot Summary: Daemon: 🟢 Running (PID 878) | 2 started | 0 failed

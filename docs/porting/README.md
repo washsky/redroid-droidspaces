@@ -11,6 +11,7 @@
 | [软件优先步骤](SOFTWARE_FIRST.md) | 第一阶段 | 镜像副本、启动、普通APK、存储/SharedMemory、网络、软件画面与冷启动 |
 | [GPU与编解码阶段](GPU_AND_CODEC.md) | 软件阶段通过后 | 根据实际GPU驱动与ROM ABI逐层适配，保留软件回退 |
 | [OPPO PDEM30 / SM8250 运行记录](PDEM30_RUNTIME.md) | Qualcomm SM8250 / Adreno 650 / Android 12 宿主 | #11 宿主内核、重启后 BinderFS 命名节点持久恢复、Droidspaces 清理/启动、NAT/UID、Magisk/Next/LSPosed、QTI Codec2、Turnip 与 scrcpy 实测；不含内核编译步骤 |
+| [PDEM30 Adreno 650 双容器发布](PDEM30_GPU650_CLONE_RELEASE.md) | 主容器与独立克隆实例 | 独立 RootFS/BinderFS/NAT/ADB、Droidspaces 自动启动、克隆验收、扩容与发布边界 |
 | [基础镜像来源和已知缺口](BASE_IMAGE_PROVENANCE.md) | 下载前核对 | 原始字节、初始状态、ext4日志、历史二进制差异和验收边界 |
 
 ```bash

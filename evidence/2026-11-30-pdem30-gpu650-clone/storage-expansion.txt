@@ -1,0 +1,11 @@
+PDEM30 Adreno 650 dual-rootfs expansion: 6 GiB -> 12 GiB each
+Method: offline e2fsck -f -p, truncate to 12 GiB, resize2fs, e2fsck -f -n.
+Primary pre-expand SHA256: c10245e2fb123fc7e92a6712e5a5a1a65b1621c4c4560ff254475fce801a8bc3
+Clone pre-expand SHA256: 288ae7130ff033eacfa1f03b0f2aa53b762445c38760b6d54055238b4cfcff24
+Each final image size: 12884901888 bytes (12 GiB)
+Each ext4 block count: 3145728 x 4096 bytes
+Post-expansion e2fsck: clean, all five passes completed for both images.
+Primary post-expansion used blocks: 541675 / 3145728
+Clone post-expansion used blocks: 541687 / 3145728
+Runtime df: 12G total, 1.8G used, 10G available, 16% use for both.
+128 MiB write/read test SHA256 (both): 254bcc3fc4f27172636df4bf32de9f107f620d559b20d760197e452b97453917

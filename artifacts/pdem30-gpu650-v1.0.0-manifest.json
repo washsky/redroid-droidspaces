@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "release_tag": "pdem30-gpu650-v1.0.0",
+  "release_title": "OPPO PDEM30 · Snapdragon 865 · Adreno 650 · Android 13 · Turnip/Mesa GPU Accelerated Redroid Runtime · v1.0.0",
+  "target": {
+    "device": "OPPO PDEM30",
+    "soc": "Qualcomm SM8250 / Snapdragon 865",
+    "host_android": "12",
+    "host_kernel": "4.19.157-perf+",
+    "guest_android": "13",
+    "guest_api": 33,
+    "architecture": "arm64",
+    "runtime": "Droidspaces 7.2.0",
+    "gpu": "Adreno 650",
+    "graphics": "ANGLE / Vulkan 1.3.363 / Turnip / Mesa 27.0.0-devel"
+  },
+  "containers": [
+    {
+      "name": "redroid13pdem30-gpu650",
+      "rootfs": "12 GiB",
+      "rootfs_path": "/data/local/Droidspaces/Containers/redroid13pdem30-gpu650/rootfs.img",
+      "ext4_label": "ARM64STAGE",
+      "ext4_uuid": "9d46b24d-c4f3-42eb-a585-00bcc55546e5",
+      "nat_ip": "172.28.3.12",
+      "adb_forward": "15622:5555/tcp",
+      "run_at_boot": true,
+      "run_at_boot_priority": 10,
+      "memory_limit": "2.5 GiB"
+    },
+    {
+      "name": "redroid13pdem30-gpu650-clone",
+      "rootfs": "12 GiB",
+      "rootfs_path": "/data/local/Droidspaces/Containers/redroid13pdem30-gpu650-clone/rootfs.img",
+      "ext4_label": "ARM64CLONE",
+      "ext4_uuid": "757980e1-7461-4317-b1fb-0ae4b0c600ea",
+      "nat_ip": "172.28.3.13",
+      "adb_forward": "15623:5555/tcp",
+      "run_at_boot": true,
+      "run_at_boot_priority": 20,
+      "memory_limit": "2.5 GiB"
+    }
+  ],
+  "clone_rootfs_asset": {
+    "filename": "redroid13pdem30-gpu650-clone-rootfs-12g.img.gz",
+    "compressed_size_bytes": 1308230255,
+    "compressed_sha256": "5ce9de630d4c601042b3b8aaf2d5f89f1c61e0f81979fd550fb03bfd3561cba2",
+    "uncompressed_size_bytes": 12884901888,
+    "uncompressed_sha256": "43e455accc084a85e37c363395ac92618a9ab3e71bdfaf0a890f349d66ccef08"
+  },
+  "clone_validation": {
+    "ordinary_uid_network_https": "PASS",
+    "gpu_draw_frames": 120,
+    "ahardwarebuffer_import_release_frames": 128,
+    "qti_avc_encode_frames": 30,
+    "qti_hevc_encode_frames": 30,
+    "qti_avc_decode_frames": 30,
+    "qti_hevc_decode_frames": 30,
+    "droidspaces_autoboot": "2 started, 0 failed",
+    "post_expansion_filesystem_check": "PASS",
+    "post_expansion_128mib_write_read": "PASS"
+  },
+  "privacy": {
+    "rootfs_is_stateful_clone": true,
+    "contains_source_container_data": true,
+    "public_rootfs_upload_approved": false,
+    "note": "Do not publish the full rootfs asset until owner reviews and approves disclosure of cloned /data contents."
+  }
+}

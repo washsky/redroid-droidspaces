@@ -1,0 +1,6 @@
+I/Arm13ReleaseProbe( 3528): UID=10077
+I/Arm13ReleaseProbe( 3528): PRIVATE_STORAGE=PASS
+I/Arm13ReleaseProbe( 3528): SHARED_MEMORY=PASS
+I/Arm13ReleaseProbe( 3528): DNS=[example.com/172.66.147.243, example.com/104.20.23.154]
+I/Arm13ReleaseProbe( 3528): HTTPS_CODE=200 CIPHER=TLS_AES_128_GCM_SHA256
+I/Arm13ReleaseProbe( 3528): API_AND_HTTPS=PASS

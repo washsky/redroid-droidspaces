@@ -79,6 +79,9 @@ ensure_node pdem30-vndbinder || exit 1
 ensure_node pdem30-gpu650-binder || exit 1
 ensure_node pdem30-gpu650-hwbinder || exit 1
 ensure_node pdem30-gpu650-vndbinder || exit 1
+ensure_node pdem30-gpu650-clone-binder || exit 1
+ensure_node pdem30-gpu650-clone-hwbinder || exit 1
+ensure_node pdem30-gpu650-clone-vndbinder || exit 1
 
 echo "[$(date '+%F %T')] PDEM30 BinderFS ensure: success"
 exit 0

@@ -1,0 +1,55 @@
+[2026-11-30 02:32:56] PDEM30 BinderFS ensure: begin
+created /dev/binderfs/pdem30-binder major=230 minor=7 mode=0666
+VERIFIED /dev/binderfs/pdem30-binder
+created /dev/binderfs/pdem30-hwbinder major=230 minor=8 mode=0666
+VERIFIED /dev/binderfs/pdem30-hwbinder
+created /dev/binderfs/pdem30-vndbinder major=230 minor=9 mode=0666
+VERIFIED /dev/binderfs/pdem30-vndbinder
+EXISTS /dev/binderfs/pdem30-gpu650-binder
+EXISTS /dev/binderfs/pdem30-gpu650-hwbinder
+EXISTS /dev/binderfs/pdem30-gpu650-vndbinder
+[2026-11-30 02:32:57] PDEM30 BinderFS ensure: success
+[2026-11-30 02:40:18] PDEM30 BinderFS ensure: begin
+EXISTS /dev/binderfs/pdem30-binder
+EXISTS /dev/binderfs/pdem30-hwbinder
+EXISTS /dev/binderfs/pdem30-vndbinder
+EXISTS /dev/binderfs/pdem30-gpu650-binder
+EXISTS /dev/binderfs/pdem30-gpu650-hwbinder
+EXISTS /dev/binderfs/pdem30-gpu650-vndbinder
+[2026-11-30 02:40:18] PDEM30 BinderFS ensure: success
+[2026-11-30 02:47:37] PDEM30 BinderFS ensure: begin
+EXISTS /dev/binderfs/pdem30-binder
+EXISTS /dev/binderfs/pdem30-hwbinder
+EXISTS /dev/binderfs/pdem30-vndbinder
+EXISTS /dev/binderfs/pdem30-gpu650-binder
+EXISTS /dev/binderfs/pdem30-gpu650-hwbinder
+EXISTS /dev/binderfs/pdem30-gpu650-vndbinder
+[2026-11-30 02:47:37] PDEM30 BinderFS ensure: success
+[2026-11-30 04:55:56] PDEM30 BinderFS ensure: begin
+created /dev/binderfs/pdem30-binder major=230 minor=4 mode=0666
+VERIFIED /dev/binderfs/pdem30-binder
+created /dev/binderfs/pdem30-hwbinder major=230 minor=5 mode=0666
+VERIFIED /dev/binderfs/pdem30-hwbinder
+created /dev/binderfs/pdem30-vndbinder major=230 minor=6 mode=0666
+VERIFIED /dev/binderfs/pdem30-vndbinder
+created /dev/binderfs/pdem30-gpu650-binder major=230 minor=7 mode=0666
+VERIFIED /dev/binderfs/pdem30-gpu650-binder
+created /dev/binderfs/pdem30-gpu650-hwbinder major=230 minor=8 mode=0666
+VERIFIED /dev/binderfs/pdem30-gpu650-hwbinder
+created /dev/binderfs/pdem30-gpu650-vndbinder major=230 minor=9 mode=0666
+VERIFIED /dev/binderfs/pdem30-gpu650-vndbinder
+[2026-11-30 04:55:56] PDEM30 BinderFS ensure: success
+[2026-11-30 17:32:00] PDEM30 BinderFS ensure: begin
+EXISTS /dev/binderfs/pdem30-binder
+EXISTS /dev/binderfs/pdem30-hwbinder
+EXISTS /dev/binderfs/pdem30-vndbinder
+EXISTS /dev/binderfs/pdem30-gpu650-binder
+EXISTS /dev/binderfs/pdem30-gpu650-hwbinder
+EXISTS /dev/binderfs/pdem30-gpu650-vndbinder
+created /dev/binderfs/pdem30-gpu650-clone-binder major=230 minor=14 mode=0666
+VERIFIED /dev/binderfs/pdem30-gpu650-clone-binder
+created /dev/binderfs/pdem30-gpu650-clone-hwbinder major=230 minor=15 mode=0666
+VERIFIED /dev/binderfs/pdem30-gpu650-clone-hwbinder
+created /dev/binderfs/pdem30-gpu650-clone-vndbinder major=230 minor=16 mode=0666
+VERIFIED /dev/binderfs/pdem30-gpu650-clone-vndbinder
+[2026-11-30 17:32:01] PDEM30 BinderFS ensure: success

@@ -2,6 +2,8 @@
 
 > **第一部分基础联网兼容。** 本页的broker仍必需。统一TCP/UDP/DNS出口、认证、管理器v1.2与独立应用页属于[第二部分](part2/PROXY_AND_MANAGER.md)，不等于原生UID直连修复。
 
+2026-12-11 在 arm、repro 修复了另一条 DNS 路径。系统解析由 netd 代应用发包，原 socket broker 的应用进程 preload 无法覆盖这条路径。现可为 netd 单独安装按现有 UID 名单生效的 DNS socket 所有者兼容库。定位证据、安装、验证及回退见 [DNS UID 排障与修复](DNS_UID_COMPAT_20261211.md)。
+
 ## 定位结论
 
 最初 shell UID2000 可以连接公网443，普通应用 UID 超时。抓包在应用连接时看不到对应流量到 ds-br0；不是所有 TCP、DNS、IPv4-mapped IPv6 或 NAT 都坏了。

@@ -12,6 +12,8 @@ flags=(-O2 -Wall -Wextra)
 "$cc" "${flags[@]}" -static "$r/src/netmanager/proxyctl.c" -o "$o/arm13-proxyctl"
 "$cc" "${flags[@]}" -static "$r/src/netmanager/bootctl.c" -o "$o/arm13-bootctl"
 "$cc" "${flags[@]}" -shared -fPIC -fvisibility=hidden "$r/src/netmanager/preload.c" -ldl -o "$o/libarm13_socketbroker.so"
+"$cc" "${flags[@]}" -Werror -shared -fPIC -fvisibility=hidden "$r/src/netmanager/dns-uid-compat.c" -ldl -o "$o/libarm13_dns_uid_compat.so"
+"$cc" "${flags[@]}" -Werror "$r/src/probes/network/dns-check.c" -o "$o/arm13-dns-check"
 "$cc" "${flags[@]}" "$r/src/root/magisk-daemon-guard.c" -o "$o/arm13-magisk-daemon-guard"
 "$cc" "${flags[@]}" -static "$r/src/root/cap-init.c" -o "$o/arm13-cap-init"
 "$cc" "${flags[@]}" "$r/src/root/magisk-login-compat.c" -o "$o/arm13-su-login"

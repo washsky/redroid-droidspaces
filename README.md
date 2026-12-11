@@ -47,7 +47,7 @@ Magisk 深入完整化、Zygisk/Xposed、原版 scrcpy 优化、统一代理和�
 
 - **[第二部分总览、范围与实例状态](docs/PART2_SUPPLEMENT.md)**
 - **[重点：Magisk 完整化与 Zygisk Next 1.5.3 + LSPosed 2.2.1](docs/part2/MAGISK_ZYGISK_LSPOSED.md)**：安装、身份/命名空间、SCM_RIGHTS、noexec、真实回调，以及给 x86 的排障检查表。
-- [原版 scrcpy、终端、显示启动参数与能力收紧](docs/part2/SCRCPY_TERMINAL_DISPLAY.md)
+- [原版 scrcpy、终端、显示启动参数与能力收紧](docs/part2/SCRCPY_TERMINAL_DISPLAY.md)（含 QTI Codec2 与传统 OMX/HIDL 两条独立路径）
 - [UID 管理器 v1.2、统一 TCP/UDP/DNS 代理和认证](docs/part2/PROXY_AND_MANAGER.md)
 - [补充部署、验证与回退](docs/part2/REPRODUCTION_AND_VALIDATION.md)
 - [repro 实际复现与验收、管理控制器改为每容器配置](docs/part2/REPRODUCTION_REPRO_20261125.md)

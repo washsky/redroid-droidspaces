@@ -27,6 +27,22 @@ env -u SCRCPY_SERVER_PATH scrcpy -s "$INNER_ADB" --hwdec=vaapi
 
 没有额外指定 video-encoder、linear format 或 OpenGLRunner；实际日志仍须确认选择 QTI。这里只验收原版 5.0.1，不能保证所有客户端版本和默认自动选码器行为。
 
+
+
+### 1.1 Legacy Qualcomm OMX/HIDL Guest path
+
+The existing `redroid-hw-scrcpy.sh` below is the SM8475 / API 35 **Codec2** path (`c2.qti.avc.encoder`) and its optional linear-Surface helper. It is not the correct entry point for every Qualcomm Guest.
+
+For an Android Guest that exposes the legacy OMX HIDL encoder (for example, a PAFM00-derived Guest advertising `OMX.qcom.video.encoder.avc`), use:
+
+```bash
+INNER_ADB=127.0.0.1:15624 bash scripts/redroid-omx-scrcpy.sh
+```
+
+The script checks Guest boot completion, `init.svc.vendor.media.omx`, and the requested encoder in `dumpsys media.player`. It then uses the installed stock scrcpy server, explicitly selects the OMX H.264 encoder, and prefers VA-API decoding on the Debian client. It does not install files, patch Guest `/vendor`, change BinderFS, or restart the Guest. Override `SCRCPY_VIDEO_ENCODER`, `SCRCPY_MAX_FPS`, `SCRCPY_VIDEO_BIT_RATE`, or `SCRCPY_HWDEC` when needed.
+
+Do **not** apply the SM8475 `libqcodec2_v4l2codec.so` linear-default patch to an OMX HIDL Guest. That patch targets a different Codec2 backend and a hash-pinned vendor library. Keep the C2 and OMX/HIDL paths separate.
+
 ## 2. 精确输入的容器内 QTI 默认值补丁
 
 工具：[patch-qti-linear-default.py](../../scripts/patch-qti-linear-default.py)。目标是 **容器内** /vendor/lib64/libqcodec2_v4l2codec.so，绝不修补宿主厂商库。

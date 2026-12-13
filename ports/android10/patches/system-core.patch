@@ -1,0 +1,493 @@
+diff --git a/init/capabilities.cpp b/init/capabilities.cpp
+index a91cd1d..478bc9a 100644
+--- a/init/capabilities.cpp
++++ b/init/capabilities.cpp
+@@ -12,6 +12,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++#include "droidspaces_compat.h"
++
+ #include "capabilities.h"
+ 
+ #include <sys/prctl.h>
+@@ -178,7 +180,22 @@ unsigned int GetLastValidCap() {
+     return last_valid_cap;
+ }
+ 
+-bool SetCapsForExec(const CapSet& to_keep) {
++bool SetCapsForExec(const CapSet& requested) {
++    CapSet to_keep = requested;
++    if (DroidspacesContainer()) {
++        for (size_t cap = 0; cap < to_keep.size(); ++cap) {
++            if (!to_keep.test(cap)) continue;
++            int available = prctl(PR_CAPBSET_READ, cap, 0, 0, 0);
++            if (available < 0) {
++                PLOG(ERROR) << "Droidspaces: cannot inspect capability " << cap;
++                return false;
++            }
++            if (!available) {
++                LOG(WARNING) << "Droidspaces: omitting unavailable service capability " << cap;
++                to_keep.reset(cap);
++            }
++        }
++    }
+     // Need to keep SETPCAP to drop bounding set below.
+     bool add_setpcap = true;
+     if (!SetProcCaps(to_keep, add_setpcap)) {
+diff --git a/init/first_stage_init.cpp b/init/first_stage_init.cpp
+index a669c29..5676258 100644
+--- a/init/first_stage_init.cpp
++++ b/init/first_stage_init.cpp
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++#include "droidspaces_compat.h"
++
+ #include "first_stage_init.h"
+ 
+ #include <dirent.h>
+@@ -122,16 +124,26 @@ int FirstStageMain(int argc, char** argv) {
+     CHECKCALL(mkdir("/dev/socket", 0755));
+     mount("/system/etc", "/etc", "none", MS_BIND, NULL); // cgroup fix
+     unshare(CLONE_NEWCGROUP);
+-    CHECKCALL(mount("devpts", "/dev/pts", "devpts", 0, NULL));
++    if (!DroidspacesContainer()) {
++        CHECKCALL(mount("devpts", "/dev/pts", "devpts", 0, NULL));
++    }
+ #define MAKE_STR(x) __STRING(x)
+-    CHECKCALL(mount("proc", "/proc", "proc", 0, "hidepid=2,gid=" MAKE_STR(AID_READPROC)));
++    if (!DroidspacesContainer()) {
++        CHECKCALL(mount("proc", "/proc", "proc", 0, "hidepid=2,gid=" MAKE_STR(AID_READPROC)));
++    }
+ #undef MAKE_STR
+     // Don't expose the raw commandline to unprivileged processes.
+-    CHECKCALL(chmod("/proc/cmdline", 0440));
++    if (!DroidspacesContainer()) {
++        CHECKCALL(chmod("/proc/cmdline", 0440));
++    }
+     gid_t groups[] = {AID_READPROC};
+     CHECKCALL(setgroups(arraysize(groups), groups));
+-    CHECKCALL(mount("sysfs", "/sys", "sysfs", 0, NULL));
+-    CHECKCALL(mount("selinuxfs", "/sys/fs/selinux", "selinuxfs", 0, NULL));
++    if (!DroidspacesContainer()) {
++        CHECKCALL(mount("sysfs", "/sys", "sysfs", 0, NULL));
++    }
++    if (!DroidspacesContainer()) {
++        CHECKCALL(mount("selinuxfs", "/sys/fs/selinux", "selinuxfs", 0, NULL));
++    }
+ 
+     CHECKCALL(mknod("/dev/kmsg", S_IFCHR | 0600, makedev(1, 11)));
+ 
+diff --git a/init/reboot_utils.cpp b/init/reboot_utils.cpp
+index d1a712f..1ec71d3 100644
+--- a/init/reboot_utils.cpp
++++ b/init/reboot_utils.cpp
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++#include "droidspaces_compat.h"
++
+ #include <sys/capability.h>
+ #include <sys/reboot.h>
+ #include <sys/syscall.h>
+@@ -74,6 +76,10 @@ bool IsRebootCapable() {
+ }
+ 
+ void __attribute__((noreturn)) RebootSystem(unsigned int cmd, const std::string& rebootTarget) {
++    if (DroidspacesContainer()) {
++        LOG(ERROR) << "Droidspaces: container init exited instead of rebooting the host";
++        _exit(1);
++    }
+     LOG(INFO) << "Reboot ending, jumping to kernel";
+ 
+     if (!IsRebootCapable()) {
+@@ -102,6 +108,8 @@ void __attribute__((noreturn)) RebootSystem(unsigned int cmd, const std::string&
+ }
+ 
+ void __attribute__((noreturn)) InitFatalReboot() {
++    // Avoid fork/backtrace/reboot recovery when this init belongs to a container.
++    if (DroidspacesContainer()) _exit(1);
+     auto pid = fork();
+ 
+     if (pid == -1) {
+diff --git a/init/security.cpp b/init/security.cpp
+index a3494a2..6517615 100644
+--- a/init/security.cpp
++++ b/init/security.cpp
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++#include "droidspaces_compat.h"
++
+ #include "security.h"
+ 
+ #include <errno.h>
+@@ -148,6 +150,10 @@ static bool __attribute__((unused)) SetMmapRndBitsMin(int start, int min, bool c
+ // ec9ee4acd97c drivers: char: random: add get_random_long()
+ // 5ef11c35ce86 mm: ASLR: use get_random_long()
+ Result<Success> SetMmapRndBitsAction(const BuiltinArguments&) {
++    if (DroidspacesContainer()) {
++        LOG(INFO) << "Droidspaces: leaving host-wide sysctl unchanged";
++        return Success();
++    }
+ // values are arch-dependent
+ #if defined(USER_MODE_LINUX)
+     // uml does not support mmap_rnd_bits
+@@ -188,6 +194,10 @@ Result<Success> SetMmapRndBitsAction(const BuiltinArguments&) {
+ //
+ // Aborts if unable to set this to an acceptable value.
+ Result<Success> SetKptrRestrictAction(const BuiltinArguments&) {
++    if (DroidspacesContainer()) {
++        LOG(INFO) << "Droidspaces: leaving host-wide sysctl unchanged";
++        return Success();
++    }
+     std::string path = KPTR_RESTRICT_PATH;
+ 
+     if (!SetHighestAvailableOptionValue(path, KPTR_RESTRICT_MINVALUE, KPTR_RESTRICT_MAXVALUE)) {
+diff --git a/init/service.cpp b/init/service.cpp
+index 4103108..f0f0504 100644
+--- a/init/service.cpp
++++ b/init/service.cpp
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++#include "droidspaces_compat.h"
++
+ #include "service.h"
+ 
+ #include <fcntl.h>
+@@ -284,8 +286,12 @@ void Service::KillProcessGroup(int signal) {
+ void Service::SetProcessAttributes() {
+     for (const auto& rlimit : rlimits_) {
+         if (setrlimit(rlimit.first, &rlimit.second) == -1) {
+-            LOG(FATAL) << StringPrintf("setrlimit(%d, {rlim_cur=%ld, rlim_max=%ld}) failed",
+-                                       rlimit.first, rlimit.second.rlim_cur, rlimit.second.rlim_max);
++            if (DroidspacesContainer()) {
++                PLOG(WARNING) << "Droidspaces: setrlimit rejected for " << name_;
++            } else {
++                LOG(FATAL) << StringPrintf("setrlimit(%d, {rlim_cur=%ld, rlim_max=%ld}) failed",
++                                           rlimit.first, rlimit.second.rlim_cur, rlimit.second.rlim_max);
++            }
+         }
+     }
+     // Keep capabilites on uid change.
+@@ -325,7 +331,11 @@ void Service::SetProcessAttributes() {
+     }
+     if (priority_ != 0) {
+         if (setpriority(PRIO_PROCESS, 0, priority_) != 0) {
+-            PLOG(FATAL) << "setpriority failed for " << name_;
++            if (DroidspacesContainer()) {
++                PLOG(WARNING) << "Droidspaces: setpriority rejected for " << name_;
++            } else {
++                PLOG(FATAL) << "setpriority failed for " << name_;
++            }
+         }
+     }
+     if (capabilities_) {
+diff --git a/init/uevent_listener.cpp b/init/uevent_listener.cpp
+index 62cd2be..63bcaf6 100644
+--- a/init/uevent_listener.cpp
++++ b/init/uevent_listener.cpp
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++#include "droidspaces_compat.h"
++
+ #include "uevent_listener.h"
+ 
+ #include <fcntl.h>
+@@ -89,10 +91,14 @@ static void ParseEvent(const char* msg, Uevent* uevent) {
+ UeventListener::UeventListener(size_t uevent_socket_rcvbuf_size) {
+     device_fd_.reset(uevent_open_socket(uevent_socket_rcvbuf_size, true));
+     if (device_fd_ == -1) {
+-        LOG(FATAL) << "Could not open uevent socket";
++        if (DroidspacesContainer()) {
++            LOG(ERROR) << "Droidspaces: uevent socket unavailable";
++        } else {
++            LOG(FATAL) << "Could not open uevent socket";
++        }
+     }
+ 
+-    fcntl(device_fd_, F_SETFL, O_NONBLOCK);
++    if (device_fd_ >= 0) fcntl(device_fd_, F_SETFL, O_NONBLOCK);
+ }
+ 
+ bool UeventListener::ReadUevent(Uevent* uevent) const {
+diff --git a/libcutils/ashmem-dev.cpp b/libcutils/ashmem-dev.cpp
+index e67b458..8115067 100644
+--- a/libcutils/ashmem-dev.cpp
++++ b/libcutils/ashmem-dev.cpp
+@@ -360,6 +360,11 @@ static int memfd_create_region(const char* name, size_t size) {
+         return -1;
+     }
+ 
++    if (fcntl(fd, F_ADD_SEALS, F_SEAL_GROW | F_SEAL_SHRINK) == -1) {
++        ALOGE("memfd size seals failed: %s\n", strerror(errno));
++        return -1;
++    }
++
+     if (debug_log) {
+         ALOGE("memfd_create(%s, %zd) success. fd=%d\n", name, size, fd.get());
+     }
+diff --git a/libcutils/ashmem_test.cpp b/libcutils/ashmem_test.cpp
+index b37d020..4848cab 100644
+--- a/libcutils/ashmem_test.cpp
++++ b/libcutils/ashmem_test.cpp
+@@ -15,6 +15,7 @@
+  */
+ 
+ #include <errno.h>
++#include <fcntl.h>
+ #include <linux/fs.h>
+ #include <stdint.h>
+ #include <string.h>
+@@ -275,3 +276,30 @@ TEST(AshmemTest, ForkMultiRegionTest) {
+         EXPECT_EQ(0, munmap(region, size));
+     }
+ }
++
++
++// Fixed-size shared regions must stay fixed after transfer to another process.
++TEST(AshmemTest, MemfdSizeSeals) {
++    for (size_t size : {size_t{0}, size_t{1}, size_t{PAGE_SIZE}, size_t{PAGE_SIZE + 1}}) {
++        unique_fd fd(ashmem_create_region("size-seals-test", size));
++        ASSERT_GE(fd.get(), 0);
++        int seals = fcntl(fd, F_GET_SEALS);
++        if (seals == -1 && errno == EINVAL) {
++            GTEST_SKIP() << "ashmem driver in use; memfd test not run";
++        }
++        ASSERT_GE(seals, 0);
++        EXPECT_EQ(F_SEAL_GROW | F_SEAL_SHRINK, seals & (F_SEAL_GROW | F_SEAL_SHRINK));
++        EXPECT_EQ(0, ftruncate(fd, size));
++        errno = 0;
++        EXPECT_EQ(-1, ftruncate(fd, size + 1));
++        EXPECT_EQ(EPERM, errno);
++        if (size) {
++            errno = 0;
++            EXPECT_EQ(-1, ftruncate(fd, size - 1));
++            EXPECT_EQ(EPERM, errno);
++        }
++        unique_fd copy(dup(fd));
++        ASSERT_GE(copy.get(), 0);
++        EXPECT_EQ(seals, fcntl(copy, F_GET_SEALS));
++    }
++}
+diff --git a/libcutils/uevent.cpp b/libcutils/uevent.cpp
+index 721de7c..58a552f 100644
+--- a/libcutils/uevent.cpp
++++ b/libcutils/uevent.cpp
+@@ -117,7 +117,8 @@ int uevent_open_socket(int buf_sz, bool passcred) {
+      * case we don't have CAP_NET_ADMIN. This is the case, for example, for
+      * healthd. */
+     if (buf_sz_readback < 2 * buf_sz) {
+-        if (setsockopt(s, SOL_SOCKET, SO_RCVBUFFORCE, &buf_sz, sizeof(buf_sz)) < 0) {
++        if (setsockopt(s, SOL_SOCKET, SO_RCVBUFFORCE, &buf_sz, sizeof(buf_sz)) < 0 &&
++            access("/system/etc/droidspaces-container", F_OK) != 0) {
+             close(s);
+             return -1;
+         }
+diff --git a/lmkd/lmkd.c b/lmkd/lmkd.c
+index c2ee061..9e774b5 100644
+--- a/lmkd/lmkd.c
++++ b/lmkd/lmkd.c
+@@ -825,13 +825,14 @@ static void cmd_target(int ntargets, LMKD_CTRL_PACKET packet) {
+ 
+ static void ctrl_data_close(int dsock_idx) {
+     struct epoll_event epev;
++    if (dsock_idx < 0 || dsock_idx >= MAX_DATA_CONN || data_sock[dsock_idx].sock < 0) return;
+ 
+     ALOGI("closing lmkd data connection");
+     if (epoll_ctl(epollfd, EPOLL_CTL_DEL, data_sock[dsock_idx].sock, &epev) == -1) {
+         // Log a warning and keep going
+         ALOGW("epoll_ctl for data connection socket failed; errno=%d", errno);
+     }
+-    maxevents--;
++    if (maxevents > 0) maxevents--;
+ 
+     close(data_sock[dsock_idx].sock);
+     data_sock[dsock_idx].sock = -1;
+@@ -977,7 +978,8 @@ static void ctrl_connect_handler(int data __unused, uint32_t events __unused) {
+     epev.data.ptr = (void *)&(data_sock[free_dscock_idx].handler_info);
+     if (epoll_ctl(epollfd, EPOLL_CTL_ADD, data_sock[free_dscock_idx].sock, &epev) == -1) {
+         ALOGE("epoll_ctl for data connection socket failed; errno=%d", errno);
+-        ctrl_data_close(free_dscock_idx);
++        close(data_sock[free_dscock_idx].sock);
++        data_sock[free_dscock_idx].sock = -1;
+         return;
+     }
+     maxevents++;
+@@ -1864,6 +1866,7 @@ err_open_mpfd:
+ }
+ 
+ static int init(void) {
++    bool pressure_fallback = false;
+     struct epoll_event epev;
+     int i;
+     int ret;
+@@ -1920,11 +1923,13 @@ static int init(void) {
+             !init_mp_common(VMPRESS_LEVEL_MEDIUM) ||
+             !init_mp_common(VMPRESS_LEVEL_CRITICAL))) {
+             ALOGE("Kernel does not support memory pressure events or in-kernel low memory killer");
+-            return -1;
++            if (access("/system/etc/droidspaces-container", F_OK) != 0) return -1;
++            pressure_fallback = true;
++            ALOGW("Droidspaces: pressure monitoring incomplete; retaining control socket");
+         }
+         if (use_psi_monitors) {
+             ALOGI("Using psi monitors for memory pressure detection");
+-        } else {
++        } else if (!pressure_fallback) {
+             ALOGI("Using vmpressure for memory pressure detection");
+         }
+     }
+@@ -1977,6 +1982,10 @@ static void mainloop(void) {
+             if (errno == EINTR)
+                 continue;
+             ALOGE("epoll_wait failed (errno=%d)", errno);
++            if (errno == EINVAL && maxevents <= 0) {
++                maxevents = 1;
++                usleep(100000);
++            }
+             continue;
+         }
+ 
+diff --git a/rootdir/init.rc b/rootdir/init.rc
+index 9636ab7..de61fed 100644
+--- a/rootdir/init.rc
++++ b/rootdir/init.rc
+@@ -14,7 +14,7 @@ import /init.${ro.zygote}.rc
+ # Cgroups are mounted right before early-init using list from /etc/cgroups.json
+ on early-init
+     # Disable sysrq from keyboard
+-    write /proc/sys/kernel/sysrq 0
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/sysrq 0
+ 
+     # Set the security context of /adb_keys if present.
+     restorecon /adb_keys
+@@ -128,25 +128,25 @@ on init
+     symlink /storage/self/primary /mnt/sdcard
+     symlink /mnt/user/0/primary /mnt/runtime/default/self/primary
+ 
+-    write /proc/sys/kernel/panic_on_oops 1
+-    write /proc/sys/kernel/hung_task_timeout_secs 0
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/panic_on_oops 1
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/hung_task_timeout_secs 0
+     write /proc/cpu/alignment 4
+ 
+     # scheduler tunables
+     # Disable auto-scaling of scheduler tunables with hotplug. The tunables
+     # will vary across devices in unpredictable ways if allowed to scale with
+     # cpu cores.
+-    write /proc/sys/kernel/sched_tunable_scaling 0
+-    write /proc/sys/kernel/sched_latency_ns 10000000
+-    write /proc/sys/kernel/sched_wakeup_granularity_ns 2000000
+-    write /proc/sys/kernel/sched_child_runs_first 0
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/sched_tunable_scaling 0
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/sched_latency_ns 10000000
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/sched_wakeup_granularity_ns 2000000
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/sched_child_runs_first 0
+ 
+-    write /proc/sys/kernel/randomize_va_space 2
+-    write /proc/sys/vm/mmap_min_addr 32768
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/randomize_va_space 2
++    # Droidspaces leaves host settings untouched: write /proc/sys/vm/mmap_min_addr 32768
+     write /proc/sys/net/ipv4/ping_group_range "0 2147483647"
+     write /proc/sys/net/unix/max_dgram_qlen 600
+-    write /proc/sys/kernel/sched_rt_runtime_us 950000
+-    write /proc/sys/kernel/sched_rt_period_us 1000000
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/sched_rt_runtime_us 950000
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/sched_rt_period_us 1000000
+ 
+     # Assign reasonable ceiling values for socket rcv/snd buffers.
+     # These should almost always be overridden by the target per the
+@@ -260,7 +260,7 @@ on init
+     chmod 0440 /sys/fs/pstore/pmsg-ramoops-0
+ 
+     # enable armv8_deprecated instruction hooks
+-    write /proc/sys/abi/swp 1
++    # Droidspaces leaves host settings untouched: write /proc/sys/abi/swp 1
+ 
+     # Linux's execveat() syscall may construct paths containing /dev/fd
+     # expecting it to point to /proc/self/fd
+@@ -387,8 +387,8 @@ on post-fs
+     #change permissions on kmsg & sysrq-trigger so bugreports can grab kthread stacks
+     chown root system /proc/kmsg
+     chmod 0440 /proc/kmsg
+-    chown root system /proc/sysrq-trigger
+-    chmod 0220 /proc/sysrq-trigger
++    # Droidspaces leaves host settings untouched: chown root system /proc/sysrq-trigger
++    # Droidspaces leaves host settings untouched: chmod 0220 /proc/sysrq-trigger
+     chown system log /proc/last_kmsg
+     chmod 0440 /proc/last_kmsg
+ 
+@@ -658,8 +658,8 @@ on boot
+     # Memory management.  Basic kernel parameters, and allow the high
+     # level system server to be able to adjust the kernel OOM driver
+     # parameters to match how it is managing things.
+-    write /proc/sys/vm/overcommit_memory 1
+-    write /proc/sys/vm/min_free_order_shift 4
++    # Droidspaces leaves host settings untouched: write /proc/sys/vm/overcommit_memory 1
++    # Droidspaces leaves host settings untouched: write /proc/sys/vm/min_free_order_shift 4
+     chown root system /sys/module/lowmemorykiller/parameters/adj
+     chmod 0664 /sys/module/lowmemorykiller/parameters/adj
+     chown root system /sys/module/lowmemorykiller/parameters/minfree
+@@ -672,8 +672,8 @@ on boot
+     chmod 0664 /sys/block/zram0/writeback
+ 
+     # Tweak background writeout
+-    write /proc/sys/vm/dirty_expire_centisecs 200
+-    write /proc/sys/vm/dirty_background_ratio  5
++    # Droidspaces leaves host settings untouched: write /proc/sys/vm/dirty_expire_centisecs 200
++    # Droidspaces leaves host settings untouched: write /proc/sys/vm/dirty_background_ratio  5
+ 
+     # F2FS tuning. Set cp_interval larger than dirty_expire_centisecs
+     # to avoid power consumption when system becomes mostly idle. Be careful
+@@ -801,20 +801,20 @@ on property:sys.boot_completed=1
+ # and chown/chmod does not work for /proc/sys/ entries.
+ # So proxy writes through init.
+ on property:sys.sysctl.extra_free_kbytes=*
+-    write /proc/sys/vm/extra_free_kbytes ${sys.sysctl.extra_free_kbytes}
++    # Droidspaces leaves host settings untouched: write /proc/sys/vm/extra_free_kbytes ${sys.sysctl.extra_free_kbytes}
+ 
+ # "tcp_default_init_rwnd" Is too long!
+ on property:sys.sysctl.tcp_def_init_rwnd=*
+     write /proc/sys/net/ipv4/tcp_default_init_rwnd ${sys.sysctl.tcp_def_init_rwnd}
+ 
+ on property:security.perf_harden=0
+-    write /proc/sys/kernel/perf_event_paranoid 1
+-    write /proc/sys/kernel/perf_event_max_sample_rate ${debug.perf_event_max_sample_rate:-100000}
+-    write /proc/sys/kernel/perf_cpu_time_max_percent ${debug.perf_cpu_time_max_percent:-25}
+-    write /proc/sys/kernel/perf_event_mlock_kb ${debug.perf_event_mlock_kb:-516}
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/perf_event_paranoid 1
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/perf_event_max_sample_rate ${debug.perf_event_max_sample_rate:-100000}
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/perf_cpu_time_max_percent ${debug.perf_cpu_time_max_percent:-25}
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/perf_event_mlock_kb ${debug.perf_event_mlock_kb:-516}
+ 
+ on property:security.perf_harden=1
+-    write /proc/sys/kernel/perf_event_paranoid 3
++    # Droidspaces leaves host settings untouched: write /proc/sys/kernel/perf_event_paranoid 3
+ 
+ # on shutdown
+ # In device's init.rc, this trigger can be used to do device-specific actions
+diff --git a/init/droidspaces_compat.h b/init/droidspaces_compat.h
+new file mode 100644
+index 0000000..61a5121
+--- /dev/null
++++ b/init/droidspaces_compat.h
+@@ -0,0 +1,10 @@
++#pragma once
++#include <unistd.h>
++namespace android {
++namespace init {
++// This opt-in belongs only to the container image, never the phone's ROM.
++inline bool DroidspacesContainer() {
++    return access("/system/etc/droidspaces-container", F_OK) == 0;
++}
++}  // namespace init
++}  // namespace android

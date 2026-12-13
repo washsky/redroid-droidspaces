@@ -1,0 +1,64 @@
+diff --git a/core/java/com/android/internal/os/ZygoteInit.java b/core/java/com/android/internal/os/ZygoteInit.java
+index 7ec8309e..acd4061c 100644
+--- a/core/java/com/android/internal/os/ZygoteInit.java
++++ b/core/java/com/android/internal/os/ZygoteInit.java
+@@ -747,7 +747,9 @@ public class ZygoteInit {
+         } catch (ErrnoException ex) {
+             throw new RuntimeException("Failed to capget()", ex);
+         }
+-        capabilities &= ((long) data[0].effective) | (((long) data[1].effective) << 32);
++        // Bit 31 of the low word must not sign-extend into capabilities 32..63.
++        capabilities &= Integer.toUnsignedLong(data[0].effective)
++                | (Integer.toUnsignedLong(data[1].effective) << 32);
+ 
+         /* Hardcoded command line to start the system server */
+         String args[] = {
+diff --git a/services/core/java/com/android/server/AlarmManagerService.java b/services/core/java/com/android/server/AlarmManagerService.java
+index d1624416..f05d8add 100644
+--- a/services/core/java/com/android/server/AlarmManagerService.java
++++ b/services/core/java/com/android/server/AlarmManagerService.java
+@@ -3382,7 +3382,8 @@ class AlarmManagerService extends SystemService {
+             msg.what = AlarmHandler.ALARM_EVENT;
+ 
+             mHandler.removeMessages(msg.what);
+-            mHandler.sendMessageAtTime(msg, when);
++            mHandler.sendMessageDelayed(msg,
++                    Math.max(0L, when - mInjector.getElapsedRealtime()));
+         }
+     }
+ 
+@@ -4165,31 +4166,15 @@ class AlarmManagerService extends SystemService {
+         public void handleMessage(Message msg) {
+             switch (msg.what) {
+                 case ALARM_EVENT: {
+-                    // This code is used when the kernel timer driver is not available, which
+-                    // shouldn't happen. Here, we try our best to simulate it, which may be useful
+-                    // when porting Android to a new device. Note that we can't wake up a device
+-                    // this way, so WAKE_UP alarms will be delivered only when the device is awake.
++                    // No kernel wake alarm driver: listeners still need the normal delivery path.
+                     ArrayList<Alarm> triggerList = new ArrayList<Alarm>();
+                     synchronized (mLock) {
+                         final long nowELAPSED = mInjector.getElapsedRealtime();
+                         triggerAlarmsLocked(triggerList, nowELAPSED);
++                        deliverAlarmsLocked(triggerList, nowELAPSED);
++                        rescheduleKernelAlarmsLocked();
+                         updateNextAlarmClockLocked();
+                     }
+-
+-                    // now trigger the alarms without the lock held
+-                    for (int i=0; i<triggerList.size(); i++) {
+-                        Alarm alarm = triggerList.get(i);
+-                        try {
+-                            alarm.operation.send();
+-                        } catch (PendingIntent.CanceledException e) {
+-                            if (alarm.repeatInterval > 0) {
+-                                // This IntentSender is no longer valid, but this
+-                                // is a repeating alarm, so toss the hoser.
+-                                removeImpl(alarm.operation, null);
+-                            }
+-                        }
+-                        decrementAlarmCount(alarm.uid, 1);
+-                    }
+                     break;
+                 }
+ 

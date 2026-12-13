@@ -1,4 +1,8 @@
-# ARM64 ReDroid 13 on Droidspaces
+# ARM64 ReDroid on Droidspaces
+
+[Android 10 ARM64 标准 v2 下载与验收](ports/android10/STANDARD-V2.md) · [mondrian 宿主异常重启与模块修复](docs/MONDRIAN_REBOOT.md)
+
+## Android 13
 
 用 Droidspaces 运行 ARM64 ReDroid 13 的源码补丁、基础镜像和分阶段复现材料。其它ARM64处理器/ROM可从软件基线逐步适配；当前完整硬件验收实例为**骁龙8+ Gen1（SM8475）/ Adreno730、Android API35真机**。
 

@@ -1,0 +1,115 @@
+{
+  "base_heads": {
+    "system/core": "6af3726065e0cb8e5a0199268393a19b96e5c125",
+    "frameworks/base": "56c110db4793e02e76f6e2e83d9b29037470c04e",
+    "vendor/redroid": "a4bb51e9e15262d27003c2aa9f129958b571548c"
+  },
+  "suppressed_host_sysctls": [
+    "    write /proc/sys/kernel/sysrq 0",
+    "    write /proc/sys/kernel/panic_on_oops 1",
+    "    write /proc/sys/kernel/hung_task_timeout_secs 0",
+    "    write /proc/sys/kernel/sched_tunable_scaling 0",
+    "    write /proc/sys/kernel/sched_latency_ns 10000000",
+    "    write /proc/sys/kernel/sched_wakeup_granularity_ns 2000000",
+    "    write /proc/sys/kernel/sched_child_runs_first 0",
+    "    write /proc/sys/kernel/randomize_va_space 2",
+    "    write /proc/sys/vm/mmap_min_addr 32768",
+    "    write /proc/sys/kernel/sched_rt_runtime_us 950000",
+    "    write /proc/sys/kernel/sched_rt_period_us 1000000",
+    "    write /proc/sys/abi/swp 1",
+    "    chown root system /proc/sysrq-trigger",
+    "    chmod 0220 /proc/sysrq-trigger",
+    "    write /proc/sys/vm/overcommit_memory 1",
+    "    write /proc/sys/vm/min_free_order_shift 4",
+    "    write /proc/sys/vm/dirty_expire_centisecs 200",
+    "    write /proc/sys/vm/dirty_background_ratio  5",
+    "    write /proc/sys/vm/extra_free_kbytes ${sys.sysctl.extra_free_kbytes}",
+    "    write /proc/sys/kernel/perf_event_paranoid 1",
+    "    write /proc/sys/kernel/perf_event_max_sample_rate ${debug.perf_event_max_sample_rate:-100000}",
+    "    write /proc/sys/kernel/perf_cpu_time_max_percent ${debug.perf_cpu_time_max_percent:-25}",
+    "    write /proc/sys/kernel/perf_event_mlock_kb ${debug.perf_event_mlock_kb:-516}",
+    "    write /proc/sys/kernel/perf_event_paranoid 3"
+  ],
+  "files": {
+    "system/core/init/droidspaces_compat.h": {
+      "base_sha256": null,
+      "new_sha256": "271f2427b5ebf12794cb282740544ecc1eb79b844c11e631bf8e1009b4961def",
+      "final_sha256": "271f2427b5ebf12794cb282740544ecc1eb79b844c11e631bf8e1009b4961def"
+    },
+    "system/core/init/security.cpp": {
+      "base_sha256": "c7cea4b7dadcccb726473181bfb1e43ce968c461828c0d480f772ca09c901d53",
+      "new_sha256": "a7676362407875997d94c5b4ee1fdfc52707fab7be4143526c468eb3cba6bd04",
+      "final_sha256": "a7676362407875997d94c5b4ee1fdfc52707fab7be4143526c468eb3cba6bd04"
+    },
+    "system/core/init/service.cpp": {
+      "base_sha256": "00b8796e259229faa65171df748a301a6a43d1bfe963032a1f56c79b735936fb",
+      "new_sha256": "48f064e23723eba846721736ff0f5ebf972af013c75928b460aca746efab0f8a",
+      "final_sha256": "48f064e23723eba846721736ff0f5ebf972af013c75928b460aca746efab0f8a"
+    },
+    "system/core/init/capabilities.cpp": {
+      "base_sha256": "423233b86414b8c16c7d42c879bb1cfb7d6c07f14cc47d63430938e30c623d82",
+      "new_sha256": "3afd872fda9c343199180a6a3e76e70f0864e9107e3149084cd4e42f8dbb34f8",
+      "final_sha256": "3afd872fda9c343199180a6a3e76e70f0864e9107e3149084cd4e42f8dbb34f8"
+    },
+    "system/core/init/uevent_listener.cpp": {
+      "base_sha256": "9d67774b670358d1dcf20671eef0b6abfdcea1de0a7292ee38ed9090a6457f0d",
+      "new_sha256": "31309c3faee1d080ade5fb044237e7fbc8d62ec4a8ccaa3d0ed5962a48c8efc3",
+      "final_sha256": "31309c3faee1d080ade5fb044237e7fbc8d62ec4a8ccaa3d0ed5962a48c8efc3"
+    },
+    "system/core/init/reboot_utils.cpp": {
+      "base_sha256": "caa368db0cbc90130cba9984673bcdead3b2e6ec7a552f9c77acbcc81324d837",
+      "new_sha256": "f0c0f3fdc7dfb227c2f863e6a12b03144793a70eebfcf4153849741fa0e25036",
+      "final_sha256": "f0c0f3fdc7dfb227c2f863e6a12b03144793a70eebfcf4153849741fa0e25036"
+    },
+    "system/core/libcutils/uevent.cpp": {
+      "base_sha256": "c51325a8f4e146008c92dbc98e48cbd6aa24faf1cdfddfb16451afd11148e224",
+      "new_sha256": "f9ee01cd6496552c997315c74f5adc024b9ba6e595fd0afe57f253c7bc737372",
+      "final_sha256": "f9ee01cd6496552c997315c74f5adc024b9ba6e595fd0afe57f253c7bc737372"
+    },
+    "system/core/rootdir/init.rc": {
+      "base_sha256": "0f03b07111aa3a80cdae1f9758c38abce670a0e58b5ba045c49b756bd045b9d9",
+      "new_sha256": "2d3793648ba0c0faa8493cb9ad182ba00c2b6ddd4155e57215b766fd10f9e767",
+      "final_sha256": "2d3793648ba0c0faa8493cb9ad182ba00c2b6ddd4155e57215b766fd10f9e767"
+    },
+    "system/core/libcutils/ashmem-dev.cpp": {
+      "base_sha256": "af278f2583155f4cc195df565ce1da60cc976e553e9be362b54e4957e08e785c",
+      "new_sha256": "56f1a650a04f053ae6614cd7203615f471aaff3574a1259884e75c04abff2c5b",
+      "final_sha256": "56f1a650a04f053ae6614cd7203615f471aaff3574a1259884e75c04abff2c5b"
+    },
+    "system/core/libcutils/ashmem_test.cpp": {
+      "base_sha256": "00c8f231c5a16bbbf18735763fd117a6299f38cad9ce1cce182a0e7aacef5ece",
+      "new_sha256": "9ac244ca2597d62d49c8b420be83abe51b8e4e4d07e0d9e6b2c467c8b7cf094b",
+      "final_sha256": "9ac244ca2597d62d49c8b420be83abe51b8e4e4d07e0d9e6b2c467c8b7cf094b"
+    },
+    "system/core/lmkd/lmkd.c": {
+      "base_sha256": "ed4a4ac150522bb3320b9e29b4404f8508ca11c0667ba421b8f1f20655eaa487",
+      "new_sha256": "4fe3c6c15f08da57e6e5a93d54d1de7bb0ec8eebf2fe67442995ff5d955cdc85",
+      "final_sha256": "4fe3c6c15f08da57e6e5a93d54d1de7bb0ec8eebf2fe67442995ff5d955cdc85"
+    },
+    "frameworks/base/services/core/java/com/android/server/AlarmManagerService.java": {
+      "base_sha256": "89750317ea0a30050e41f9f6e994fc14b3ae54aab0bb1aea75a2ef7e1d05b102",
+      "new_sha256": "fcd5f2085c2afdc92226c1daa52da85fca121729d3687eada6c74053c08774e8",
+      "final_sha256": "fcd5f2085c2afdc92226c1daa52da85fca121729d3687eada6c74053c08774e8"
+    },
+    "vendor/redroid/post-fs-data.redroid.sh": {
+      "base_sha256": "d5d933d330da0ce249d6eda6bcfba3386b68375cc1301b6ee4c6d821bad71e68",
+      "new_sha256": "75b52db207803af68b49d4d156d38858430f85b50d0c78e26edf25d1d4252251",
+      "final_sha256": "75b52db207803af68b49d4d156d38858430f85b50d0c78e26edf25d1d4252251"
+    },
+    "system/core/init/first_stage_init.cpp": {
+      "base_sha256": "0f67665f13eddf80f00fe1371cf2da721d26d90b4e0af4b68127672114737481",
+      "new_sha256": "cc35d684b30fc0b80ee4909ab292560969a14aa104133848bc47f5f962162ecc",
+      "final_sha256": "cc35d684b30fc0b80ee4909ab292560969a14aa104133848bc47f5f962162ecc"
+    },
+    "vendor/redroid/droidspaces/init-droidspaces.c": {
+      "base_sha256": "e9241b603f1a85adf743b82b94a81eb1fa7003b4afe0f3b8d6db1a3b3dfd4e3b",
+      "new_sha256": "2a8a5581468aba9aaf6fd4f58fb6981572f3bfad0255aab32e48e1d91be6f318",
+      "final_sha256": "2a8a5581468aba9aaf6fd4f58fb6981572f3bfad0255aab32e48e1d91be6f318"
+    },
+    "frameworks/base/core/java/com/android/internal/os/ZygoteInit.java": {
+      "base_sha256": "eb0b981f841a92dabf1c16430cfd5ccd79adcdcda2b49c536753990504b1386a",
+      "new_sha256": "4f50811a1dbcb8dd86709594133714a884edabde58bd189b768f2b69e30c1318",
+      "final_sha256": "4f50811a1dbcb8dd86709594133714a884edabde58bd189b768f2b69e30c1318"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "upstream_commit": "d033555d2d7f9c302b45d787ebcbbe9faed434fc",
+  "upstream_blob": "4109ce4e4bb0e094d4cda6335bdbfbd028f9ebb9",
+  "package_repository_commit": "89cbefcc214e6386fa6ea6fc67dadb22e2b1a064",
+  "function": "vns_registry_set_nsproxy",
+  "confirmed_public_source": "get_nsproxy(new), vns_put_nsproxy(t->nsproxy), assignment, unlock; old reference is released before spin_unlock_irqrestore",
+  "package_source_model": "Workflow clones upstream_ref (default lkm4ctr) and applies repository patches; version string alone is insufficient to identify source.",
+  "package_patches_checked": [
+    {
+      "path": "patches/0001-expose-ns-user.patch",
+      "blob": "41a397334f9c0e44beec4244cade12f287566b4c"
+    },
+    {
+      "path": "patches/0002-mnt-ns-owner-userns.patch",
+      "blob": "5f5fb37989d525f01fec007bc583c605e3363847"
+    },
+    {
+      "path": "patches/0003-net-cgroup-ns-native.patch",
+      "blob": "8c4c36b352ca46339540127531a9855dda1bdca6"
+    },
+    {
+      "path": "patches/0004-mount-capable-userns-only.patch",
+      "blob": "729c1fba8e191901cd8d4b44f6571465256b32c0"
+    },
+    {
+      "path": "patches/0005-inline-hook-backend.patch",
+      "blob": "9bda23ba8fbbbcb5ef9bb5c8e9a1fa1bf89ea2b3"
+    },
+    {
+      "path": "patches/0006-weak-vendor-hook-stubs.patch",
+      "blob": "bbcbb2f132187c266ae5b93118a64441578bf7e6"
+    },
+    {
+      "path": "patches/0007-inline-entry-probe.patch",
+      "blob": "38117ba9ce125e60272781df31aa49b27184b3bf"
+    },
+    {
+      "path": "patches/0008-ipc-keylist-no-rhashtable.patch",
+      "blob": "4b679a041ff0f567da52853848f150f49080aac4"
+    },
+    {
+      "path": "patches/0009-trim-unexported-symbols.patch",
+      "blob": "b9ff0957d35eba91be853221d7324e073ddec04d"
+    },
+    {
+      "path": "patches/0010-vfs-compat-extension.patch",
+      "blob": "ede85ab7dc5eb4ed427e996f3745358544474fcd"
+    },
+    {
+      "path": "patches/0011-cgroup-ns-nocfi.patch",
+      "blob": "f244826fdc8e92ade769306ac911d9b47364f58c"
+    }
+  ],
+  "patch_review": "None of the 11 checked patches mentions vns_registry_set_nsproxy or vns_put_nsproxy; no fix for this function was found in those patch texts.",
+  "candidate_fix": "Take new reference under lock, save old, publish new, unlock/restore IRQ, then put old; retain get-before-put for identical pointers.",
+  "device_evidence": "Pre-fix review in device-module-review.json.",
+  "deployment": "Historical source review. Later deployment documented in docs/MONDRIAN_REBOOT.md.",
+  "causality": "User-supplied other-window evidence supports a trigger path, not a claim that LSPosed owns the kernel bug or every previous reboot has one cause."
+}

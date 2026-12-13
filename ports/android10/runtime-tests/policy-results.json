@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "cases": 65536,
+  "instruction_counts": {
+    "minimal0": 88,
+    "minimal1": 66,
+    "keyring": 14,
+    "mount": 16
+  },
+  "safety": "BPF interpretation only; no module, kexec, clock or reboot syscall executed"
+}

@@ -1,0 +1,44 @@
+{
+  "model": "23013RK75C",
+  "codename": "mondrian",
+  "kernel": "5.10.236-android12-9-00003-gfb24cf99ad97-ab14313284",
+  "module_package": "Droidspaces LKM v0.1.27",
+  "loaded_lkm4ctr_version": "4.0.5",
+  "inline_hooks": "N",
+  "loaded_srcversion": "FDAA262F57D0D1B2B52EF59",
+  "disk_srcversion": "FDAA262F57D0D1B2B52EF59",
+  "disk_vermagic": "5.10.252-dirty SMP preempt mod_unload modversions aarch64",
+  "ko_sha256": "33db59af64b2a44a8cf733a1f7f1fed8eb51efadc511ec70adfad81a22ec1749",
+  "lsposed_module_version": "v2.2.2 (7954)",
+  "zygisk_next_module_version": "1.5.2 (864-a4a72ce-release)",
+  "same_defect_in_matching_disk_binary": true,
+  "function_start": "0x30890",
+  "free_call_offset": "0x118",
+  "free_return_offset": "0x11c",
+  "unlock_call_offset": "0x138",
+  "current_dmesg_pattern_counts": {
+    "scheduling while atomic": 0,
+    "RCU.*stall": 0,
+    "rcu.*stall": 0,
+    "CFI": 0,
+    "Oops": 0,
+    "panic": 0,
+    "Fatal exception": 0,
+    "killing interrupt": 0
+  },
+  "dmesg_bytes": 2183703,
+  "pstore_snapshot": "empty",
+  "scope": "Pre-fix inspection only. See docs/MONDRIAN_REBOOT.md for the later deployment.",
+  "limits": [
+    "Snapshot only; no conclusion that historic or future faults are absent.",
+    "Matching srcversion identifies source build consistency, not a dump of live executable memory.",
+    "This is not proof that every earlier reboot has the same cause."
+  ],
+  "dmesg_boot_time_range_seconds": [
+    27135.422706,
+    28508.756752
+  ],
+  "dmesg_sha256": "37e18638e133cd32729cdacad941446f627fe0302ed9d7712b6d3290afa74fd0",
+  "snapshot_at": "2026-12-12T07:21:27+08:00",
+  "mount_release_evidence": "vns_free_nsproxy loads vns_put_mnt_ns_fn and calls it at 0x121e0 (function +0x2c)"
+}

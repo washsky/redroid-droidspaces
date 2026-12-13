@@ -1,0 +1,40 @@
+{
+  "base": "7bf4efabf8b8ce9a23feabbb323a79c28bb38672",
+  "version": "v7.3.0",
+  "purpose": "Android 10 independent hardening candidate; not installed over existing daemon",
+  "additional_standard_cap_drops": [
+    "SYS_BOOT",
+    "SYS_TIME",
+    "AUDIT_CONTROL",
+    "SYSLOG"
+  ],
+  "capability_test": {
+    "passed": true,
+    "profiles": 5,
+    "fail_closed_cases": {
+      "getfail": 77,
+      "setfail": 77,
+      "dropfail": 77
+    },
+    "method": "host-side interception; no host capability or seccomp changes"
+  },
+  "policy_matrix": {
+    "passed": true,
+    "cases": 65536,
+    "instruction_counts": {
+      "minimal0": 88,
+      "minimal1": 66,
+      "keyring": 14,
+      "mount": 16
+    },
+    "safety": "BPF interpretation only; no module, kexec, clock or reboot syscall executed"
+  },
+  "live_compat_test": "AARCH64_FILTER_OK\nARM32_OK\n",
+  "sha256": {
+    "runtime/droidspaces-aarch64": "77932eb15c4fe89a4770e6de3b447b7c2371a503e5fa310f98c41133143c6001",
+    "runtime/LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "runtime/droidspaces-x86_64": "498070312f8f7d6731a9d0bd46badadd264e08bb4774d1b6467079977d5021ff",
+    "droidspaces-v7.3.0-android10-hardening.patch": "6d4fc2029a1360b1a7d3f433fb8a2cfc5feb2189d27e8c4f6239dbb74cca1805"
+  },
+  "scope": "BPF matrix and live ABI checks preceded helper relocation to seccomp.c. Final builds checked on host only."
+}

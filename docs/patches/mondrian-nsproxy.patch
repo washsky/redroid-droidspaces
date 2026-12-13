@@ -1,0 +1,31 @@
+diff --git a/glue/vendor_kernel_module.c b/glue/vendor_kernel_module.c
+index 7d1ce5d..4d713cf 100644
+--- a/glue/vendor_kernel_module.c
++++ b/glue/vendor_kernel_module.c
+@@ -92,6 +92,7 @@ struct ipc_namespace *vns_task_ipc_ns(struct task_struct *task)
+ int vns_registry_set_nsproxy(pid_t tgid, struct nsproxy *nsproxy)
+ {
+ 	struct vns_task *t;
++	struct nsproxy *old_nsproxy;
+ 	unsigned long flags;
+ 
+ 	spin_lock_irqsave(&vendor_kernel_registry.lock, flags);
+@@ -108,10 +109,16 @@ int vns_registry_set_nsproxy(pid_t tgid, struct nsproxy *nsproxy)
+ 	}
+ 	if (nsproxy)
+ 		get_nsproxy(nsproxy);
+-	if (t->nsproxy)
+-		vns_put_nsproxy(t->nsproxy);
++	old_nsproxy = t->nsproxy;
+ 	t->nsproxy = nsproxy;
+ 	spin_unlock_irqrestore(&vendor_kernel_registry.lock, flags);
++	/*
++	 * Transfer the old registry reference to this caller under the lock,
++	 * then drop it in process context. The final put can release a mount
++	 * namespace and sleep in synchronize_rcu_expedited().
++	 */
++	if (old_nsproxy)
++		vns_put_nsproxy(old_nsproxy);
+ 	return 0;
+ }
+ 

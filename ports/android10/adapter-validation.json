@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "files_compared": 16,
+  "base_heads": {
+    "system/core": "6af3726065e0cb8e5a0199268393a19b96e5c125",
+    "frameworks/base": "56c110db4793e02e76f6e2e83d9b29037470c04e",
+    "vendor/redroid": "a4bb51e9e15262d27003c2aa9f129958b571548c"
+  },
+  "wrapper_sha256": "2a8a5581468aba9aaf6fd4f58fb6981572f3bfad0255aab32e48e1d91be6f318",
+  "checks": [
+    "baseline bytes match receipt",
+    "incremental patches apply cleanly",
+    "adapter applies to clean pinned baseline",
+    "all generated source bytes match build tree"
+  ]
+}

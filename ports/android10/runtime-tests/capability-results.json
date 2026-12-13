@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "profiles": 5,
+  "fail_closed_cases": {
+    "getfail": 77,
+    "setfail": 77,
+    "dropfail": 77
+  },
+  "method": "host-side interception; no host capability or seccomp changes"
+}
